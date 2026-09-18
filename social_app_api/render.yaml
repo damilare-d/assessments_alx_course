@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: social-app-api
+    runtime: node
+    rootDir: social_app_api
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: JWT_EXPIRES_IN
+        value: 1h
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGO_URI
+        sync: false

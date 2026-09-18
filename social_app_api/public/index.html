@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social App</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Social App</div>
+    <nav class="tabs" id="tabs">
+      <button data-view="feed" class="tab active">Feed</button>
+      <button data-view="my-posts" class="tab auth-only">My Posts</button>
+      <button data-view="people" class="tab auth-only">People</button>
+    </nav>
+    <div class="auth-area" id="authArea"></div>
+  </header>
+
+  <main id="app" class="container"></main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
