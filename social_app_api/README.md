@@ -2,7 +2,37 @@
 
 A REST API for a small social platform: users can sign up, sign in, create posts (draft/published), follow each other, like posts, comment, and browse a public feed. Built for the **Backend NodeJS Second Semester Examination Project**.
 
-A minimal single-page UI is included in [public/](public/) so the API is usable directly in a browser, not just via Postman.
+A single-page UI is included in [public/](public/) so the API is usable directly in a browser, not just via Postman.
+
+## Links
+
+- **Live app**: https://assessments-alx-course.onrender.com (API under `/api`, health check at `/api/health`)
+- **GitHub**: https://github.com/damilare-d/assessments_alx_course (project lives in the `social_app_api/` folder)
+
+> The live app runs on Render's free tier, which sleeps when idle. The first request after a quiet period can take up to a minute; the UI shows a "Server is waking up" notice when that happens.
+
+## Screenshots
+
+| Feed (signed in) | Feed (logged out) |
+| --- | --- |
+| ![Feed](docs/screenshots/feed.png) | ![Logged-out feed](docs/screenshots/logged-out-feed.png) |
+
+| Create a post | People (following / followers) |
+| --- | --- |
+| ![Create a post](docs/screenshots/create-post.png) | ![People](docs/screenshots/people.png) |
+
+| Sign up |
+| --- |
+| ![Sign up](docs/screenshots/sign-up.png) |
+
+## UI features
+
+- Sign up / sign in, with the sign-up fields shown only when creating an account
+- Public feed with search (title, tag, author), sorting (newest, oldest, most liked, most commented) and pagination, visible without signing in
+- Create a post as a draft, or tick **Publish immediately** to publish in one step (the UI creates the draft, then calls the publish endpoint, so the API still always creates drafts)
+- My Posts with a draft/published filter, plus publish, edit and delete for your own posts
+- Like/unlike, follow/unfollow, and a People page listing who you follow and who follows you
+- Busy states: every action button shows a spinner and disables itself while its request runs, and page loads show a spinner
 
 ## Tech stack
 
@@ -138,15 +168,15 @@ curl -X POST http://localhost:5000/api/posts \
 
 The app reads `PORT` and `MONGO_URI` from the environment, so it works on any Node host. Suggested free-tier path:
 
-1. **Database**: create a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas), add a database user, allow network access from anywhere (`0.0.0.0/0`) for simplicity, and copy the connection string into `MONGO_URI`.
-2. **Hosting**: create a new Web Service on [Render](https://render.com) (or Railway/Fly.io) pointing at this repo/subfolder:
+1. **Database**: create a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas), add a database user, allow network access from anywhere (`0.0.0.0/0`) for simplicity, and copy the connection string into `MONGO_URI`. Add a database name (e.g. `/social_app_api`) before the `?` in the string.
+2. **Hosting**: create a new Web Service on [Render](https://render.com) (or Railway/Fly.io) pointing at this repo. Because the repo holds several projects, set the **Root Directory** to `social_app_api`:
    - Build command: `npm install`
    - Start command: `npm start`
    - Environment variables: `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=1h`
-3. Once deployed, the UI is served at the root URL and the API at `/api`.
+3. Once deployed, the UI is served at the root URL and the API at `/api`. Check `/api/health` to confirm the service is up.
 
-A `render.yaml` blueprint is included for one-click setup on Render.
+A `render.yaml` blueprint is included for setup on Render. Never commit real credentials: `.env` is git-ignored, and secrets belong in the host's environment variables.
 
 ## Tests
 
-Test files under [tests/](tests/) cover every endpoint: signup/signin validation, JWT-protected routes, post CRUD and state transitions, ownership checks, pagination/search/sort, follow/unfollow edge cases (self-follow, duplicate follow), and like/unlike (including duplicate-like prevention).
+40 tests across three suites ([auth](tests/auth.test.js), [posts](tests/posts.test.js), [users/follows](tests/users.test.js)) cover every endpoint: signup/signin validation, JWT-protected routes, post CRUD and state transitions, ownership checks, pagination/search/sort, follow/unfollow edge cases (self-follow, duplicate follow), and like/unlike (including duplicate-like prevention).
