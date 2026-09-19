@@ -24,14 +24,19 @@
   async function api(path, { method = 'GET', body, auth = false } = {}) {
     const headers = { 'Content-Type': 'application/json' };
     if (auth && state.token) headers.Authorization = `Bearer ${state.token}`;
-    const res = await fetch(API + path, {
-      method,
-      headers,
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.message || 'Something went wrong');
-    return data;
+    const slowTimer = setTimeout(() => toast('Server is waking up, this can take up to a minute...'), 5000);
+    try {
+      const res = await fetch(API + path, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Something went wrong');
+      return data;
+    } finally {
+      clearTimeout(slowTimer);
+    }
   }
 
   function saveSession(token, user) {
@@ -52,6 +57,23 @@
     const div = document.createElement('div');
     div.textContent = str ?? '';
     return div.innerHTML;
+  }
+
+  async function withBusy(btn, fn, busyLabel) {
+    if (!btn || btn.disabled) return;
+    const original = btn.textContent;
+    btn.classList.add('busy');
+    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
+    if (busyLabel) btn.textContent = busyLabel;
+    try {
+      return await fn();
+    } finally {
+      btn.classList.remove('busy');
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      if (busyLabel) btn.textContent = original;
+    }
   }
 
   function timeAgo(dateStr) {
@@ -123,17 +145,24 @@
       e.preventDefault();
       const fd = new FormData(form);
       const payload = Object.fromEntries(fd.entries());
-      try {
-        const data =
-          mode === 'signin'
-            ? await api('/auth/signin', { method: 'POST', body: { email: payload.email, password: payload.password } })
-            : await api('/auth/signup', { method: 'POST', body: payload });
-        saveSession(data.token, data.user);
-        toast(mode === 'signin' ? 'Welcome back!' : 'Account created!');
-        setView('feed');
-      } catch (err) {
-        toast(err.message, true);
-      }
+      const submitBtn = form.querySelector('button[type=submit]');
+      await withBusy(
+        submitBtn,
+        async () => {
+          try {
+            const data =
+              mode === 'signin'
+                ? await api('/auth/signin', { method: 'POST', body: { email: payload.email, password: payload.password } })
+                : await api('/auth/signup', { method: 'POST', body: payload });
+            saveSession(data.token, data.user);
+            toast(mode === 'signin' ? 'Welcome back!' : 'Account created!');
+            setView('feed');
+          } catch (err) {
+            toast(err.message, true);
+          }
+        },
+        mode === 'signin' ? 'Signing in...' : 'Creating account...'
+      );
     };
   }
 
@@ -189,7 +218,7 @@
   }
 
   async function renderFeedView() {
-    app.innerHTML = `<div class="empty">Loading...</div>`;
+    app.innerHTML = `<div class="loading">Loading...</div>`;
     try {
       await loadFeed();
     } catch (err) {
@@ -239,47 +268,55 @@
         if (!state.user) return setView('auth');
         const id = btn.dataset.postId;
         const isLiked = btn.dataset.liked === 'true';
-        try {
-          if (isLiked) {
-            await api(`/posts/${id}/like`, { method: 'DELETE', auth: true });
-          } else {
-            await api(`/posts/${id}/like`, { method: 'POST', auth: true });
+        await withBusy(btn, async () => {
+          try {
+            await api(`/posts/${id}/like`, { method: isLiked ? 'DELETE' : 'POST', auth: true });
+          } catch (err) {
+            toast(err.message, true);
           }
-          rerender();
-        } catch (err) {
-          toast(err.message, true);
-          rerender();
-        }
+          await rerender();
+        });
       };
     });
 
     document.querySelectorAll('.publish-btn').forEach((btn) => {
-      btn.onclick = async () => {
-        try {
-          await api(`/posts/${btn.dataset.postId}/publish`, { method: 'PATCH', auth: true });
-          toast('Post published');
-          rerender();
-        } catch (err) {
-          toast(err.message, true);
-        }
-      };
+      btn.onclick = () =>
+        withBusy(
+          btn,
+          async () => {
+            try {
+              await api(`/posts/${btn.dataset.postId}/publish`, { method: 'PATCH', auth: true });
+              toast('Post published');
+              await rerender();
+            } catch (err) {
+              toast(err.message, true);
+            }
+          },
+          'Publishing...'
+        );
     });
 
     document.querySelectorAll('.delete-btn').forEach((btn) => {
-      btn.onclick = async () => {
+      btn.onclick = () => {
         if (!confirm('Delete this post?')) return;
-        try {
-          await api(`/posts/${btn.dataset.postId}`, { method: 'DELETE', auth: true });
-          toast('Post deleted');
-          rerender();
-        } catch (err) {
-          toast(err.message, true);
-        }
+        return withBusy(
+          btn,
+          async () => {
+            try {
+              await api(`/posts/${btn.dataset.postId}`, { method: 'DELETE', auth: true });
+              toast('Post deleted');
+              await rerender();
+            } catch (err) {
+              toast(err.message, true);
+            }
+          },
+          'Deleting...'
+        );
       };
     });
 
     document.querySelectorAll('.edit-btn').forEach((btn) => {
-      btn.onclick = () => openEditModal(btn.dataset.postId, rerender);
+      btn.onclick = () => withBusy(btn, () => openEditModal(btn.dataset.postId, rerender), 'Saving...');
     });
 
     document.querySelectorAll('.author-link').forEach((link) => {
@@ -291,19 +328,20 @@
     });
   }
 
-  function openEditModal(postId, rerender) {
+  async function openEditModal(postId, rerender) {
     const post = [...state.feed.posts, ...state.myPosts.posts].find((p) => p._id === postId);
     if (!post) return;
     const title = prompt('Edit title', post.title);
     if (title === null) return;
     const content = prompt('Edit content', post.content);
     if (content === null) return;
-    api(`/posts/${postId}`, { method: 'PATCH', auth: true, body: { title, content } })
-      .then(() => {
-        toast('Post updated');
-        rerender();
-      })
-      .catch((err) => toast(err.message, true));
+    try {
+      await api(`/posts/${postId}`, { method: 'PATCH', auth: true, body: { title, content } });
+      toast('Post updated');
+      await rerender();
+    } catch (err) {
+      toast(err.message, true);
+    }
   }
 
   // ---------- My Posts ----------
@@ -317,7 +355,7 @@
   }
 
   async function renderMyPostsView() {
-    app.innerHTML = `<div class="empty">Loading...</div>`;
+    app.innerHTML = `<div class="loading">Loading...</div>`;
     try {
       await loadMyPosts();
     } catch (err) {
@@ -350,14 +388,20 @@
       e.preventDefault();
       const fd = new FormData(e.target);
       const tags = (fd.get('tags') || '').split(',').map((t) => t.trim()).filter(Boolean);
-      try {
-        await api('/posts', { method: 'POST', auth: true, body: { title: fd.get('title'), content: fd.get('content'), tags } });
-        toast('Draft created');
-        state.myPosts.page = 1;
-        renderMyPostsView();
-      } catch (err) {
-        toast(err.message, true);
-      }
+      await withBusy(
+        e.target.querySelector('button[type=submit]'),
+        async () => {
+          try {
+            await api('/posts', { method: 'POST', auth: true, body: { title: fd.get('title'), content: fd.get('content'), tags } });
+            toast('Draft created');
+            state.myPosts.page = 1;
+            await renderMyPostsView();
+          } catch (err) {
+            toast(err.message, true);
+          }
+        },
+        'Saving...'
+      );
     };
 
     document.getElementById('stateFilter').onchange = (e) => {
@@ -372,7 +416,7 @@
 
   // ---------- Profile / People ----------
   async function renderProfileView(userId) {
-    app.innerHTML = `<div class="empty">Loading...</div>`;
+    app.innerHTML = `<div class="loading">Loading...</div>`;
     try {
       const profileData = await api(`/users/${userId}`);
       const user = profileData.user;
@@ -407,20 +451,25 @@
 
       const btn = document.getElementById('followBtn');
       if (btn) {
-        btn.onclick = async () => {
-          try {
-            if (isFollowing) {
-              await api(`/users/${userId}/follow`, { method: 'DELETE', auth: true });
-              toast('Unfollowed');
-            } else {
-              await api(`/users/${userId}/follow`, { method: 'POST', auth: true });
-              toast('Following');
-            }
-            renderProfileView(userId);
-          } catch (err) {
-            toast(err.message, true);
-          }
-        };
+        btn.onclick = () =>
+          withBusy(
+            btn,
+            async () => {
+              try {
+                if (isFollowing) {
+                  await api(`/users/${userId}/follow`, { method: 'DELETE', auth: true });
+                  toast('Unfollowed');
+                } else {
+                  await api(`/users/${userId}/follow`, { method: 'POST', auth: true });
+                  toast('Following');
+                }
+                await renderProfileView(userId);
+              } catch (err) {
+                toast(err.message, true);
+              }
+            },
+            isFollowing ? 'Unfollowing...' : 'Following...'
+          );
       }
     } catch (err) {
       app.innerHTML = `<div class="empty">${esc(err.message)}</div>`;
@@ -428,7 +477,7 @@
   }
 
   async function renderPeopleView() {
-    app.innerHTML = `<div class="empty">Loading...</div>`;
+    app.innerHTML = `<div class="loading">Loading...</div>`;
     try {
       const [followingData, followersData] = await Promise.all([
         api('/users/me/following?limit=50', { auth: true }),
