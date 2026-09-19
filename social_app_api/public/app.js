@@ -370,7 +370,10 @@
           <div class="field"><label>Title</label><input name="title" required /></div>
           <div class="field"><label>Content</label><textarea name="content" rows="3" required></textarea></div>
           <div class="field"><label>Tags (comma separated)</label><input name="tags" placeholder="tech, life" /></div>
-          <button class="btn" type="submit">Save as draft</button>
+          <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;cursor:pointer">
+            <input type="checkbox" name="publish_now" style="width:auto" /> Publish immediately
+          </label>
+          <button class="btn" type="submit" id="createPostBtn">Save as draft</button>
         </form>
       </div>
       <div class="toolbar">
@@ -388,20 +391,30 @@
       e.preventDefault();
       const fd = new FormData(e.target);
       const tags = (fd.get('tags') || '').split(',').map((t) => t.trim()).filter(Boolean);
+      const publishNow = fd.get('publish_now') === 'on';
       await withBusy(
         e.target.querySelector('button[type=submit]'),
         async () => {
           try {
-            await api('/posts', { method: 'POST', auth: true, body: { title: fd.get('title'), content: fd.get('content'), tags } });
-            toast('Draft created');
+            const created = await api('/posts', { method: 'POST', auth: true, body: { title: fd.get('title'), content: fd.get('content'), tags } });
+            if (publishNow) {
+              await api(`/posts/${created.post._id}/publish`, { method: 'PATCH', auth: true });
+            }
+            toast(publishNow ? 'Post published' : 'Draft created');
             state.myPosts.page = 1;
             await renderMyPostsView();
           } catch (err) {
             toast(err.message, true);
           }
         },
-        'Saving...'
+        publishNow ? 'Publishing...' : 'Saving...'
       );
+    };
+
+    const publishCheckbox = document.querySelector('#createPostForm input[name=publish_now]');
+    const createBtn = document.getElementById('createPostBtn');
+    publishCheckbox.onchange = () => {
+      createBtn.textContent = publishCheckbox.checked ? 'Publish' : 'Save as draft';
     };
 
     document.getElementById('stateFilter').onchange = (e) => {
