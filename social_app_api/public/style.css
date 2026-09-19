@@ -48,6 +48,7 @@ body {
 
 .tab.active { background: var(--panel); color: var(--text); }
 .tab.hidden { display: none; }
+#signupFields.hidden { display: none; }
 
 .auth-area { display: flex; gap: 8px; align-items: center; }
 
