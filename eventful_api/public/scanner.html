@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>Eventful · Ticket scanner</title>
+  <link rel="stylesheet" href="/scanner.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">Eventful <span class="muted">Scanner</span></span>
+    <span id="who" class="who" hidden></span>
+    <button id="signOut" class="link" hidden>Sign out</button>
+  </header>
+
+  <!-- 1. Sign in (creators only) -->
+  <main id="signInView" class="view">
+    <form id="signInForm" class="card narrow">
+      <h1>Check in ticket holders</h1>
+      <p class="muted">Sign in with your <strong>creator</strong> account to scan tickets for your events.</p>
+      <label>Email <input name="email" type="email" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary" type="submit">Sign in</button>
+      <p id="signInError" class="error" role="alert"></p>
+    </form>
+  </main>
+
+  <!-- 2. Scanner -->
+  <main id="scanView" class="view" hidden>
+    <section class="card">
+      <label for="eventSelect" class="small muted">Event at this gate</label>
+      <select id="eventSelect"></select>
+      <div class="progress" aria-live="polite">
+        <div class="bar"><span id="progressBar"></span></div>
+        <span id="progressText" class="small"></span>
+      </div>
+    </section>
+
+    <section class="camera">
+      <video id="video" playsinline muted></video>
+      <canvas id="canvas" hidden></canvas>
+      <div class="frame" aria-hidden="true"></div>
+      <div id="cameraIdle" class="camera-idle">
+        <button id="startCamera" class="primary">Start camera</button>
+        <p id="cameraError" class="error small" role="alert"></p>
+      </div>
+      <select id="cameraSelect" class="camera-select" hidden aria-label="Camera"></select>
+    </section>
+
+    <section class="card fallbacks">
+      <form id="manualForm" class="row">
+        <input id="manualCode" placeholder="Or type / paste the ticket code" autocomplete="off" aria-label="Ticket code">
+        <button type="submit">Check</button>
+      </form>
+      <label class="upload">
+        <input id="fileInput" type="file" accept="image/*">
+        <span>Scan from an image (e.g. a saved QR or screenshot)</span>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2 class="small muted">Recent scans</h2>
+      <ol id="history" class="history"><li class="muted small">No scans yet.</li></ol>
+    </section>
+  </main>
+
+  <!-- Full-screen scan result -->
+  <div id="result" class="result" hidden role="alertdialog" aria-live="assertive">
+    <div class="result-icon" id="resultIcon"></div>
+    <h2 id="resultTitle"></h2>
+    <p id="resultName" class="result-name"></p>
+    <p id="resultDetail"></p>
+    <button id="resultNext" class="primary inverse">Scan next</button>
+  </div>
+
+  <script src="/vendor/jsQR.js"></script>
+  <script src="/scanner.js"></script>
+</body>
+</html>
