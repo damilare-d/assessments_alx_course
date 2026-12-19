@@ -1,0 +1,34 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# If this project is in its own repository, delete the `rootDir` line.
+services:
+  - type: web
+    name: eventful-api
+    runtime: node
+    rootDir: eventful_api
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: MONGO_URI
+        sync: false
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: eventful-cache
+          property: connectionString
+
+  - type: keyvalue
+    name: eventful-cache
+    plan: free
+    ipAllowList: [] # only reachable from services in this Render account
