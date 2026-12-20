@@ -9,7 +9,7 @@ Built with **Node.js + TypeScript** for the **Backend NodeJS 3rd Semester Examin
 - **Live API**: _add your Render URL here_ (health check at `/api/health`)
 - **API docs (Swagger)**: `<live URL>/api/docs`; raw OpenAPI JSON at `/api/docs.json`
 - **Gate scanner (for creators)**: `<live URL>/scanner`
-- **GitHub**: _add your repository URL here_
+- **GitHub**: https://github.com/damilare-d/assessments_alx_course/tree/main/eventful_api (the project lives in the `eventful_api/` folder)
 
 ## Features and how each requirement is met
 
