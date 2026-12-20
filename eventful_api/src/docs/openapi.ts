@@ -45,8 +45,8 @@ export const openApiSpec = {
   tags: [
     { name: 'Auth' },
     { name: 'Events' },
-    { name: 'Tickets & QR codes' },
-    { name: 'Payments (Paystack)' },
+    { name: 'Tickets', description: 'Buying tickets, QR codes and gate check-in' },
+    { name: 'Payments', description: 'Paystack checkout, verification, webhook and payment history' },
     { name: 'Reminders' },
     { name: 'Notifications' },
     { name: 'Analytics' },
@@ -205,7 +205,7 @@ export const openApiSpec = {
 
     '/api/events/{id}/tickets': {
       post: {
-        tags: ['Tickets & QR codes'],
+        tags: ['Tickets'],
         summary: 'Buy tickets (eventee). Paid events return a Paystack authorizationUrl; free events issue tickets at once.',
         description:
           'Seats are held for 30 minutes while the buyer pays, so the event can never be overbooked. ' +
@@ -217,17 +217,17 @@ export const openApiSpec = {
       },
     },
     '/api/tickets/mine': {
-      get: { tags: ['Tickets & QR codes'], summary: 'My tickets, split into upcoming and past (eventee)', security: bearer, responses: { 200: ok('Tickets'), ...errors } },
+      get: { tags: ['Tickets'], summary: 'My tickets, split into upcoming and past (eventee)', security: bearer, responses: { 200: ok('Tickets'), ...errors } },
     },
     '/api/tickets/{id}': {
-      get: { tags: ['Tickets & QR codes'], summary: 'One of my tickets with its QR code (data URL)', security: bearer, parameters: [idParam()], responses: { 200: json({ $ref: '#/components/schemas/Ticket' }), ...errors } },
+      get: { tags: ['Tickets'], summary: 'One of my tickets with its QR code (data URL)', security: bearer, parameters: [idParam()], responses: { 200: json({ $ref: '#/components/schemas/Ticket' }), ...errors } },
     },
     '/api/tickets/{id}/qr': {
-      get: { tags: ['Tickets & QR codes'], summary: 'My ticket QR code as a PNG image', security: bearer, parameters: [idParam()], responses: { 200: { description: 'PNG', content: { 'image/png': {} } }, ...errors } },
+      get: { tags: ['Tickets'], summary: 'My ticket QR code as a PNG image', security: bearer, parameters: [idParam()], responses: { 200: { description: 'PNG', content: { 'image/png': {} } }, ...errors } },
     },
     '/api/tickets/verify': {
       post: {
-        tags: ['Tickets & QR codes'],
+        tags: ['Tickets'],
         summary: 'Scan a QR code at the gate (creator). Admits a ticket once; a second scan returns 409.',
         security: bearer,
         requestBody: json({ type: 'object', required: ['code'], properties: { code: { type: 'string', example: 'EVENTFUL-3f2a...' }, eventId: { type: 'string', description: 'Optional: refuse tickets for other events' } } }),
@@ -236,17 +236,17 @@ export const openApiSpec = {
     },
 
     '/api/payments/verify/{reference}': {
-      get: { tags: ['Payments (Paystack)'], summary: 'Confirm a payment with Paystack and receive tickets (eventee)', security: bearer, parameters: [idParam('reference', 'Payment reference')], responses: { 200: ok('Payment and tickets'), ...errors } },
+      get: { tags: ['Payments'], summary: 'Confirm a payment with Paystack and receive tickets (eventee)', security: bearer, parameters: [idParam('reference', 'Payment reference')], responses: { 200: ok('Payment and tickets'), ...errors } },
     },
     '/api/payments/callback': {
-      get: { tags: ['Payments (Paystack)'], summary: 'Paystack redirects the buyer here after checkout (HTML)', parameters: [{ name: 'reference', in: 'query', schema: { type: 'string' } }], responses: { 200: ok('HTML result page') } },
+      get: { tags: ['Payments'], summary: 'Paystack redirects the buyer here after checkout (HTML)', parameters: [{ name: 'reference', in: 'query', schema: { type: 'string' } }], responses: { 200: ok('HTML result page') } },
     },
     '/api/payments/webhook': {
-      post: { tags: ['Payments (Paystack)'], summary: 'Paystack webhook (signed with x-paystack-signature)', responses: { 200: ok('Received'), 401: ok('Bad signature') } },
+      post: { tags: ['Payments'], summary: 'Paystack webhook (signed with x-paystack-signature)', responses: { 200: ok('Received'), 401: ok('Bad signature') } },
     },
     '/api/payments': {
       get: {
-        tags: ['Payments (Paystack)'],
+        tags: ['Payments'],
         summary: 'Payments for my events, with revenue summary (creator)',
         security: bearer,
         parameters: [
@@ -258,7 +258,7 @@ export const openApiSpec = {
       },
     },
     '/api/payments/mine': {
-      get: { tags: ['Payments (Paystack)'], summary: 'My payment history (eventee)', security: bearer, parameters: pageParams, responses: { 200: ok('Payments'), ...errors } },
+      get: { tags: ['Payments'], summary: 'My payment history (eventee)', security: bearer, parameters: pageParams, responses: { 200: ok('Payments'), ...errors } },
     },
 
     '/api/reminders': {
