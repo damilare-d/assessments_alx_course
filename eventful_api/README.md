@@ -26,7 +26,7 @@ Built with **Node.js + TypeScript** for the **Backend NodeJS 3rd Semester Examin
 
 - **Cache layer.** Redis when `REDIS_URL` is set, otherwise a built-in in-memory cache. Event lists, single events, analytics and QR images are cached. Writes invalidate the affected keys, and cached responses carry `X-Cache: HIT`.
 - **Rate limiting.** Global limit on `/api`, a stricter one on login/register, and a per-minute limit on checkout.
-- **Tests.** 57 unit and integration tests (Jest + Supertest + in-memory MongoDB). Paystack is mocked, so tests need no keys or network.
+- **Tests.** 59 unit and integration tests (Jest + Supertest + in-memory MongoDB). Paystack is mocked, so tests need no keys or network.
 - **API docs.** Swagger UI at `/api/docs`. To use Postman, import `<url>/api/docs.json` (Import → Link).
 - **Validation and errors.** Zod schemas on every input, with consistent `{ success, message, details }` error responses.
 - **Security.** Bcrypt-hashed passwords, Helmet headers, webhook HMAC-SHA512 signature check. Ticket codes are never shown to creators.
