@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Eventful · Your passport to unforgettable moments</title>
+  <meta name="description" content="Eventful is an event ticketing API: create events, sell tickets with Paystack, issue QR codes, send reminders and see analytics.">
+  <meta property="og:title" content="Eventful">
+  <meta property="og:description" content="Concerts, theatre, sports and culture. Tickets, QR check-in, reminders and analytics in one API.">
+  <meta name="theme-color" content="#6d28d9">
+  <link rel="stylesheet" href="/landing.css">
+</head>
+<body>
+  <a class="skip" href="#walkthrough">Skip to the reviewer walkthrough</a>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="/" class="logo" aria-label="Eventful home"><span class="logo-mark">E</span>Eventful</a>
+      <nav aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#events">Events</a>
+        <a href="#walkthrough">Walkthrough</a>
+        <a href="#under-the-hood">Under the hood</a>
+      </nav>
+      <a href="/api/docs" class="btn btn-small">API docs</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">Event ticketing API</p>
+          <h1>Your passport to a world of unforgettable moments.</h1>
+          <p class="lead">
+            From pulsating concerts to captivating theatre, thrilling sports and enlightening cultural gatherings.
+            Eventful lets creators publish events and sell tickets with Paystack. Eventees get a QR code for every
+            ticket, reminders before the day and links to share with friends.
+          </p>
+          <div class="cta">
+            <a href="#walkthrough" class="btn">Start the walkthrough</a>
+            <a href="/api/docs" class="btn btn-ghost">Open API docs</a>
+          </div>
+          <ul class="hero-stats" aria-label="At a glance">
+            <li><strong id="statEvents">–</strong><span>upcoming events</span></li>
+            <li><strong>6</strong><span>core features</span></li>
+            <li><strong>59</strong><span>automated tests</span></li>
+          </ul>
+        </div>
+
+        <div class="ticket" aria-hidden="true">
+          <div class="ticket-main">
+            <p class="ticket-label">Admit one</p>
+            <p class="ticket-title">Afrobeats Live</p>
+            <p class="ticket-meta">Sat 1 Mar · 6:00 PM<br>Eko Convention Centre, Lagos</p>
+            <p class="ticket-price">₦5,000</p>
+          </div>
+          <div class="ticket-stub">
+            <svg id="heroQr" viewBox="0 0 25 25" shape-rendering="crispEdges"></svg>
+            <p class="ticket-code">EVENTFUL-7f3a…</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section">
+      <div class="container">
+        <p class="eyebrow">What it does</p>
+        <h2>Everything an event needs, from listing to the gate</h2>
+        <div class="features">
+          <article class="feature">
+            <div class="feature-icon">🔐</div>
+            <h3>Accounts for creators and eventees</h3>
+            <p>JWT sign-in with two roles. Creators manage their events and see who is coming. Eventees browse every upcoming event and buy tickets.</p>
+            <a href="/api/docs#/Auth">Try it in the docs →</a>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">💳</div>
+            <h3>Paystack payments</h3>
+            <p>Checkout through Paystack, verified server-side before any ticket is issued. Seats are held while you pay, so an event can never be overbooked. Creators see every payment.</p>
+            <a href="/api/docs#/Payments">Try it in the docs →</a>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">🎟️</div>
+            <h3>QR code tickets</h3>
+            <p>Every ticket gets its own unguessable QR code. Creators scan it at the gate with the built-in scanner. Each ticket is admitted once only.</p>
+            <a href="/scanner">Open the scanner →</a>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">⏰</div>
+            <h3>Flexible reminders</h3>
+            <p>Creators set default reminders ("1 week", "1 day"). Eventees add their own, change them or switch them off. If the event moves, the reminders move with it.</p>
+            <a href="/api/docs#/Reminders">Try it in the docs →</a>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">📣</div>
+            <h3>Share anywhere</h3>
+            <p>One-tap links for WhatsApp, X, Facebook, LinkedIn, Telegram, Reddit and email. Shared links open an event page with a rich preview.</p>
+            <a href="#events">See an event page →</a>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">📊</div>
+            <h3>Analytics</h3>
+            <p>Tickets sold, buyers, attendees whose QR was scanned, check-in rate and revenue, both all-time and for each event.</p>
+            <a href="/api/docs#/Analytics">Try it in the docs →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live events -->
+    <section id="events" class="section section-tint">
+      <div class="container">
+        <p class="eyebrow">Live from the API</p>
+        <h2>Upcoming events</h2>
+        <p class="section-lead">Loaded from <code>GET /api/events</code>. Each card opens the event's public share page.</p>
+        <div id="eventGrid" class="event-grid" aria-live="polite">
+          <div class="event-card skeleton"></div>
+          <div class="event-card skeleton"></div>
+          <div class="event-card skeleton"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Walkthrough -->
+    <section id="walkthrough" class="section">
+      <div class="container narrow">
+        <p class="eyebrow">For reviewers</p>
+        <h2>Walkthrough: every feature in about 15 minutes</h2>
+        <p class="section-lead">
+          Each step happens in the <a href="/api/docs">API docs</a>: open the endpoint, click <em>Try it out</em>, paste the body and
+          press <em>Execute</em>. The sample emails are unique to this page load and the dates are always in the future, so the
+          steps work every time.
+        </p>
+
+        <div class="callout">
+          <strong>How to sign in within the docs:</strong> after registering or logging in, copy the <code>token</code> from the response,
+          click <em>Authorize</em> (top right of the docs), paste it and confirm. Switch tokens when a step changes role.
+        </div>
+
+        <div class="id-box">
+          <label for="eventId">Your event id <span class="muted">(from step 2, fills in the links below)</span></label>
+          <div class="id-row">
+            <input id="eventId" placeholder="e.g. 6650f1c2a4b5c6d7e8f90123" autocomplete="off" spellcheck="false">
+            <button id="clearEventId" class="btn btn-ghost btn-small" type="button">Clear</button>
+          </div>
+          <p id="eventIdHint" class="small muted" role="status"></p>
+        </div>
+
+        <ol class="steps">
+          <li class="step">
+            <div class="step-head"><span class="role creator">Creator</span><h3>Register a creator account</h3></div>
+            <p><a href="/api/docs#/Auth" class="endpoint">POST /api/auth/register</a> with:</p>
+            <div class="code"><button class="copy" type="button">Copy</button><pre data-snippet="creator"></pre></div>
+            <p class="expect">Expect <b>201</b> with a <code>token</code>. Authorize with it.</p>
+          </li>
+
+          <li class="step">
+            <div class="step-head"><span class="role creator">Creator</span><h3>Create an event</h3></div>
+            <p><a href="/api/docs#/Events" class="endpoint">POST /api/events</a> with:</p>
+            <div class="code"><button class="copy" type="button">Copy</button><pre data-snippet="event"></pre></div>
+            <p class="expect">Expect <b>201</b>. The response includes share links. Paste the event's <code>_id</code> into the box above.</p>
+          </li>
+
+          <li class="step">
+            <div class="step-head"><span class="role any">Anyone</span><h3>Share the event</h3></div>
+            <p>
+              <a data-event-link="/api/events/{id}/share" class="endpoint">GET /api/events/{id}/share</a> returns links for each platform.
+              They all open the <a data-event-link="/events/{id}">public event page</a>, whose Open Graph tags give a rich preview on WhatsApp, X and more.
+            </p>
+            <p class="expect">The event also appears under <a href="#events">Upcoming events</a> on this page.</p>
+          </li>
+
+          <li class="step">
+            <div class="step-head"><span class="role eventee">Eventee</span><h3>Register an eventee account</h3></div>
+            <p><a href="/api/docs#/Auth" class="endpoint">POST /api/auth/register</a> with:</p>
+            <div class="code"><button class="copy" type="button">Copy</button><pre data-snippet="eventee"></pre></div>
+            <p class="expect">Authorize with the new token. You are now the buyer.</p>
+          </li>
+
+          <li class="step">
+            <div class="step-head"><span class="role eventee">Eventee</span><h3>Buy a ticket with Paystack</h3></div>
+            <p><a href="/api/docs#/Tickets" class="endpoint">POST /api/events/{id}/tickets</a> with <code>{ "quantity": 1 }</code>, then open the returned <code>authorizationUrl</code> and pay with Paystack's test card:</p>
+            <dl class="card-details">
+              <div><dt>Card</dt><dd>4084 0840 8408 4081</dd></div>
+              <div><dt>Expiry</dt><dd>any future date</dd></div>
+              <div><dt>CVV</dt><dd>408</dd></div>
+              <div><dt>PIN</dt><dd>0000</dd></div>
+              <div><dt>OTP</dt><dd>123456</dd></div>
+            </dl>
+            <p class="expect">Paystack redirects to a "Payment successful" page and the ticket is issued. The seat is held for 30 minutes while you pay. Try buying more tickets than are left to see the limit enforced.</p>
+          </li>
+
+          <li class="step">
+            <div class="step-head"><span class="role eventee">Eventee</span><h3>See the ticket and its QR code</h3></div>
+            <p>
+              <a href="/api/docs#/Tickets" class="endpoint">GET /api/tickets/mine</a> lists your tickets.
+              <a href="/api/docs#/Tickets" class="endpoint">GET /api/tickets/{ticketId}/qr</a> returns the QR as a PNG. Download it for step 8.
+            </p>
+          </li>
+
+          <li class="step">
+            <div class="step-head"><span class="role eventee">Eventee</span><h3>Set a reminder</h3></div>
+            <p><a href="/api/docs#/Reminders" class="endpoint">POST /api/reminders</a> with:</p>
+            <div class="code"><button class="copy" type="button">Copy</button><pre data-snippet="reminder"></pre></div>
+            <p class="expect">
+              The creator's default reminders (1 week and 1 day) were already added when you bought the ticket.
+              <a href="/api/docs#/Reminders">GET /api/reminders</a> shows them all.
+            </p>
+            <details>
+              <summary>See a reminder arrive within minutes</summary>
+              <p>As the creator, create a second event starting soon, with a short reminder:</p>
+              <div class="code"><button class="copy" type="button">Copy</button><pre data-snippet="soonEvent"></pre></div>
+              <p>Get a ticket for it as the eventee (it's free, so no payment is needed). After about 5 minutes, <a href="/api/docs#/Notifications" class="endpoint">GET /api/notifications</a> shows the reminder.</p>
+            </details>
+          </li>
+
+          <li class="step">
+            <div class="step-head"><span class="role creator">Creator</span><h3>Scan the ticket at the gate</h3></div>
+            <p>
+              Open the <a href="/scanner">scanner</a>, sign in with the creator account from step 1 and pick the event.
+              Point the camera at the QR code, or on a laptop use <em>Scan from an image</em> with the PNG from step 6.
+            </p>
+            <p class="expect">The first scan shows a green <b>Admit</b>. Scan again for an amber <b>Already used</b>. A made-up code shows a red <b>Do not admit</b>.</p>
+          </li>
+
+          <li class="step">
+            <div class="step-head"><span class="role creator">Creator</span><h3>Check analytics and payments</h3></div>
+            <ul class="links">
+              <li><a href="/api/docs#/Analytics" class="endpoint">GET /api/analytics/overview</a>: all-time tickets, buyers, attendees and revenue</li>
+              <li><a href="/api/docs#/Analytics" class="endpoint">GET /api/analytics/events/{id}</a>: one event, including check-in rate and daily sales</li>
+              <li><a href="/api/docs#/Payments" class="endpoint">GET /api/payments</a>: every payment for your events, with totals</li>
+              <li><a href="/api/docs#/Events" class="endpoint">GET /api/events/{id}/attendees</a>: who bought tickets and who has checked in</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Under the hood -->
+    <section id="under-the-hood" class="section section-tint">
+      <div class="container">
+        <p class="eyebrow">Under the hood</p>
+        <h2>Built the way the brief asks</h2>
+        <div class="hood">
+          <article>
+            <h3>TypeScript on Node.js</h3>
+            <p>Express 5, MongoDB with Mongoose, Zod validation on every input.</p>
+          </article>
+          <article>
+            <h3>Cache layer</h3>
+            <p>Redis, with an in-memory fallback. Event lists, events and analytics are cached, and cached responses carry <code>X-Cache: HIT</code>. Call <code>GET /api/events</code> twice to see it.</p>
+          </article>
+          <article>
+            <h3>Rate limiting</h3>
+            <p>A limit on every API route, a stricter one on login and register, and a per-minute limit on checkout. Exceeding a limit returns <b>429</b>.</p>
+          </article>
+          <article>
+            <h3>Tests</h3>
+            <p>59 unit and integration tests with Jest, Supertest and an in-memory MongoDB. They cover concurrent buyers, refunds, reminders and QR decoding. Run <code>npm test</code>.</p>
+          </article>
+          <article>
+            <h3>API documentation</h3>
+            <p>Swagger UI at <a href="/api/docs">/api/docs</a>. Import <a href="/api/docs.json">/api/docs.json</a> into Postman (Import → Link).</p>
+          </article>
+          <article>
+            <h3>Security</h3>
+            <p>Hashed passwords, Helmet headers, signed Paystack webhooks, a server-side amount check, and ticket codes that are never shown to creators.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="logo"><span class="logo-mark">E</span>Eventful</span>
+      <nav aria-label="Footer">
+        <a href="/api/docs">API docs</a>
+        <a href="/scanner">Scanner</a>
+        <a href="/api/health">Status</a>
+        <a id="repoLink" href="https://github.com/damilare-d">GitHub</a>
+      </nav>
+      <span class="small muted">Backend NodeJS · 3rd Semester Examination</span>
+    </div>
+  </footer>
+
+  <script src="/landing.js"></script>
+</body>
+</html>

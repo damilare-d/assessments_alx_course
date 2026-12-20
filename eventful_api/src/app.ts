@@ -33,11 +33,12 @@ app.use(
 );
 if (!env.isTest) app.use(morgan(env.isProd ? 'combined' : 'dev'));
 
-app.get('/', (_req, res) => {
-  res.json({ name: 'Eventful API', docs: '/api/docs', scanner: '/scanner', health: '/api/health' });
+app.get('/api', (_req, res) => {
+  res.json({ name: 'Eventful API', home: '/', docs: '/api/docs', scanner: '/scanner', health: '/api/health' });
 });
 
-// Gate scanner page for creators (public/scanner.html), plus the QR decoder it uses.
+// Static pages: the landing page and reviewer walkthrough (public/index.html) and the gate
+// scanner (public/scanner.html), plus the QR decoder the scanner uses.
 // public/ sits next to src/ and dist/, so this path works in development and production.
 app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
 app.get('/vendor/jsQR.js', (_req, res) => {
@@ -48,7 +49,16 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', uptime: Math.round(process.uptime()) });
 });
 
-app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec, { customSiteTitle: 'Eventful API docs' }));
+app.use(
+  '/api/docs',
+  swaggerUi.serve,
+  swaggerUi.setup(openApiSpec, {
+    customSiteTitle: 'Eventful API docs',
+    // deepLinking lets the landing page link straight to a section, e.g. /api/docs#/Analytics;
+    // persistAuthorization keeps the pasted token across page reloads during the walkthrough.
+    swaggerOptions: { deepLinking: true, persistAuthorization: true },
+  }),
+);
 app.get('/api/docs.json', (_req, res) => {
   res.json(openApiSpec);
 });
