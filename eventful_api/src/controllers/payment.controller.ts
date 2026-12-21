@@ -31,12 +31,14 @@ export async function paymentCallback(req: Request, res: Response) {
   const reference = String(req.query.reference ?? req.query.trxref ?? '');
   let title = 'Payment not found';
   let body = 'We could not find this payment.';
+  let action = { href: '/', label: 'Back to Eventful' };
   if (reference) {
     try {
       const { payment, tickets } = await verifyAndFulfil(reference);
       if (payment.status === 'success') {
         title = 'Payment successful';
-        body = `${tickets.length} ticket(s) issued. Open "My tickets" in Eventful to see your QR code(s).`;
+        body = `${tickets.length} ticket(s) issued. Your QR code(s) are ready in My tickets.`;
+        action = { href: '/my-tickets?confirmed=1', label: 'View my tickets' };
       } else if (payment.status === 'refunded' || payment.status === 'refund_pending') {
         title = 'Sorry, this event sold out';
         body = 'The last tickets were taken before your payment completed, so no ticket was issued and your payment is being refunded.';
@@ -46,14 +48,19 @@ export async function paymentCallback(req: Request, res: Response) {
       }
     } catch (err) {
       logger.error('Payment callback failed:', (err as Error).message);
-      body = 'We could not confirm this payment yet. Please check "My tickets" again shortly.';
+      body = 'We could not confirm this payment yet. Please check My tickets again in a moment.';
+      action = { href: '/my-tickets', label: 'Go to my tickets' };
     }
   }
   const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   res.type('html').send(
-    `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title>` +
-      '<style>body{font-family:system-ui,sans-serif;max-width:480px;margin:15vh auto;padding:0 20px;text-align:center;color:#1f2937}h1{font-size:1.5rem}</style></head>' +
-      `<body><h1>${escape(title)}</h1><p>${escape(body)}</p><p><small>Reference: ${escape(reference || '-')}</small></p></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)} | Eventful</title>` +
+      '<link rel="stylesheet" href="/app.css"></head>' +
+      '<body><header class="topbar"><div class="topbar-inner"><a href="/" class="logo"><span class="logo-mark">E</span>Eventful</a></div></header>' +
+      '<main class="page" style="max-width:520px;text-align:center">' +
+      `<h1 style="margin-top:8vh">${escape(title)}</h1><p>${escape(body)}</p>` +
+      `<p style="margin:24px 0"><a class="btn" href="${escape(action.href)}">${escape(action.label)}</a></p>` +
+      `<p class="small muted">Reference: ${escape(reference || '-')}</p></main></body></html>`,
   );
 }
 

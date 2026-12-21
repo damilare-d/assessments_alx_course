@@ -21,6 +21,7 @@
         <a href="#events">Events</a>
         <a href="#walkthrough">Walkthrough</a>
         <a href="#under-the-hood">Under the hood</a>
+        <a href="/my-tickets">My tickets</a>
       </nav>
       <a href="/api/docs" class="btn btn-small">API docs</a>
     </div>
@@ -182,7 +183,9 @@
 
           <li class="step">
             <div class="step-head"><span class="role eventee">Eventee</span><h3>Buy a ticket with Paystack</h3></div>
-            <p><a href="/api/docs#/Tickets" class="endpoint">POST /api/events/{id}/tickets</a> with <code>{ "quantity": 1 }</code>, then open the returned <code>authorizationUrl</code> and pay with Paystack's test card:</p>
+            <p><strong>In the browser:</strong> open the event from <a href="#events">Upcoming events</a>, pick a quantity and click <em>Get tickets</em>. Sign up or sign in on the page and you are taken to Paystack.</p>
+            <p><strong>Or through the API:</strong> <a href="/api/docs#/Tickets" class="endpoint">POST /api/events/{id}/tickets</a> with <code>{ "quantity": 1 }</code>, then open the returned <code>authorizationUrl</code>.</p>
+            <p>The site runs in Paystack <em>test mode</em>, so no real money moves. On Paystack's screen, choose the <strong>Success</strong> test option, or pay with the test card:</p>
             <dl class="card-details">
               <div><dt>Card</dt><dd>4084 0840 8408 4081</dd></div>
               <div><dt>Expiry</dt><dd>any future date</dd></div>
@@ -190,14 +193,15 @@
               <div><dt>PIN</dt><dd>0000</dd></div>
               <div><dt>OTP</dt><dd>123456</dd></div>
             </dl>
-            <p class="expect">Paystack redirects to a "Payment successful" page and the ticket is issued. The seat is held for 30 minutes while you pay. Try buying more tickets than are left to see the limit enforced.</p>
+            <p class="expect">Paystack redirects to a "Payment successful" page with a <em>View my tickets</em> button, and the ticket is issued. The seat is held for 30 minutes while you pay. Try buying more tickets than are left to see the limit enforced.</p>
           </li>
 
           <li class="step">
             <div class="step-head"><span class="role eventee">Eventee</span><h3>See the ticket and its QR code</h3></div>
             <p>
-              <a href="/api/docs#/Tickets" class="endpoint">GET /api/tickets/mine</a> lists your tickets.
-              <a href="/api/docs#/Tickets" class="endpoint">GET /api/tickets/{ticketId}/qr</a> returns the QR as a PNG. Download it for step 8.
+              In the browser, <a href="/my-tickets">My tickets</a> shows every ticket with its QR code and a <em>Download QR</em> link (you need the image for step 8).
+              Through the API: <a href="/api/docs#/Tickets" class="endpoint">GET /api/tickets/mine</a> lists your tickets and
+              <a href="/api/docs#/Tickets" class="endpoint">GET /api/tickets/{ticketId}/qr</a> returns the QR as a PNG.
             </p>
           </li>
 
@@ -279,6 +283,7 @@
       <span class="logo"><span class="logo-mark">E</span>Eventful</span>
       <nav aria-label="Footer">
         <a href="/api/docs">API docs</a>
+        <a href="/my-tickets">My tickets</a>
         <a href="/scanner">Scanner</a>
         <a href="/api/health">Status</a>
         <a id="repoLink" href="https://github.com/damilare-d/assessments_alx_course/tree/main/eventful_api">GitHub</a>
