@@ -12,11 +12,57 @@ Built with **Node.js + TypeScript** for the **Backend NodeJS 3rd Semester Examin
 - **Health check**: https://eventful-api-c92d.onrender.com/api/health
 - **GitHub**: https://github.com/damilare-d/assessments_alx_course/tree/main/eventful_api (the project lives in the `eventful_api/` folder)
 
+## Screenshots
+
+### Landing page and reviewer walkthrough
+
+The home page introduces Eventful, lists upcoming events live from the API, and walks a reviewer through every feature step by step.
+
+![Landing page](docs/screenshots/landing-hero.png)
+
+| Features | Upcoming events (live from the API) |
+| --- | --- |
+| ![Features](docs/screenshots/landing-features.png) | ![Upcoming events](docs/screenshots/landing-events.png) |
+
+![Reviewer walkthrough](docs/screenshots/landing-walkthrough.png)
+
+### Buying tickets
+
+Every event has a public page (the page share links open) with a **Get tickets** panel. Visitors who are not signed in create an account or sign in right in the panel. Paid events then go to Paystack; free events are confirmed immediately.
+
+| Event page | Sign up in the ticket panel |
+| --- | --- |
+| ![Event page](docs/screenshots/event-page.png) | ![Sign up](docs/screenshots/event-signup.png) |
+
+| Tickets confirmed | After paying on Paystack |
+| --- | --- |
+| ![Confirmed](docs/screenshots/event-confirmed.png) | ![Payment successful](docs/screenshots/payment-success.png) |
+
+### My tickets
+
+Each ticket has its own QR code, with a download link. Tickets already scanned at the gate show **Checked in** with the time.
+
+![My tickets](docs/screenshots/my-tickets.png)
+
+### Gate scanner (creators)
+
+Creators sign in on a phone, pick the event and scan tickets with the camera. Each ticket is admitted once only.
+
+| Scanner | Valid ticket | Scanned again |
+| --- | --- | --- |
+| ![Scanner](docs/screenshots/scanner.png) | ![Admit](docs/screenshots/scanner-admit.png) | ![Already used](docs/screenshots/scanner-used.png) |
+
+### On a phone, and the API docs
+
+| Event page on a phone | Swagger API docs |
+| --- | --- |
+| ![Event page on a phone](docs/screenshots/event-mobile.png) | ![API docs](docs/screenshots/api-docs.png) |
+
 ## Features and how each requirement is met
 
 | Requirement | Implementation |
 | --- | --- |
-| **Authentication & authorization** | JWT auth with two roles, `creator` and `eventee`. Creators create and manage events, see their own events (`GET /api/events/mine`) and who got tickets for each (`GET /api/events/:id/attendees`). Eventees browse all upcoming events (`GET /api/events`), buy tickets and see the events they can attend (`GET /api/tickets/mine`). Ownership is checked on every creator action. |
+| **Authentication & authorization** | JWT auth with two roles, `creator` and `eventee`. Creators create and manage events, see their own events (`GET /api/events/mine`) and who got tickets for each (`GET /api/events/:id/attendees`). Eventees browse all upcoming events (`GET /api/events`), buy tickets and see the events they can attend (`GET /api/tickets/mine`). In the browser, eventees sign up or sign in from an event's **Get tickets** panel and see their tickets on the **My tickets** page (`/my-tickets`). Ownership is checked on every creator action. |
 | **QR codes** | Every ticket gets a random 128-bit code, delivered as a QR image (`GET /api/tickets/:id` returns a data URL, `GET /api/tickets/:id/qr` returns a PNG). Creators scan tickets with the **scanner page at `/scanner`**, which reads QR codes from the phone camera (or an uploaded image, or a typed code) and shows a full-screen Admit / Already used / Do not admit result. It calls `POST /api/tickets/verify`. A ticket is admitted once only (an atomic update, so two scanners can't both admit it), and a second scan returns `409 Ticket already used`. Creators can only verify tickets for their own events, and a ticket for a different event than the one selected at the gate is refused. |
 | **Shareability** | `GET /api/events/:id/share` returns ready-made links for X, Facebook, LinkedIn, WhatsApp, Telegram, Reddit and email. They point to a public page (`/events/:id`) with Open Graph and Twitter tags, so the shared link shows a rich preview. The page also has a native Share button and a Copy link button. |
 | **Notifications & reminders** | Creators set default reminders when creating an event (`"reminders": ["1w", "1d", "2h"]`), and every ticket holder gets them. Eventees can add their own reminders, either relative (`"offset": "3 hours"`) or at an exact time (`"remindAt"`), with an optional note. They can also edit or switch off the creator's defaults. If the creator moves the event date, every relative reminder moves with it. A cron job (every minute) sends due reminders as in-app notifications and by email when SMTP is configured. Ticket holders are also notified when an event is rescheduled or cancelled. |
@@ -27,7 +73,7 @@ Built with **Node.js + TypeScript** for the **Backend NodeJS 3rd Semester Examin
 
 - **Cache layer.** Redis when `REDIS_URL` is set, otherwise a built-in in-memory cache. Event lists, single events, analytics and QR images are cached. Writes invalidate the affected keys, and cached responses carry `X-Cache: HIT`.
 - **Rate limiting.** Global limit on `/api`, a stricter one on login/register, and a per-minute limit on checkout.
-- **Tests.** 59 unit and integration tests (Jest + Supertest + in-memory MongoDB). Paystack is mocked, so tests need no keys or network.
+- **Tests.** 64 unit and integration tests (Jest + Supertest + in-memory MongoDB). Paystack is mocked, so tests need no keys or network.
 - **API docs.** Swagger UI at `/api/docs`. To use Postman, import `<url>/api/docs.json` (Import → Link).
 - **Validation and errors.** Zod schemas on every input, with consistent `{ success, message, details }` error responses.
 - **Security.** Bcrypt-hashed passwords, Helmet headers, webhook HMAC-SHA512 signature check. Ticket codes are never shown to creators.
@@ -81,7 +127,9 @@ The first test run downloads a MongoDB binary (about 100 MB) for the in-memory t
 
 ## Try the full flow
 
-Use Swagger at `/api/docs`. After each register or login, click **Authorize** and paste the token.
+**In the browser:** open an event from the landing page, click **Get tickets**, create an account in the panel and pay on Paystack (test mode: choose **Success**, or use the test card below). Your tickets and QR codes are then on **My tickets** (`/my-tickets`). Sign in to `/scanner` as the event's creator to check them in.
+
+**Through the API:** use Swagger at `/api/docs`. After each register or login, click **Authorize** and paste the token.
 
 1. **Register a creator**: `POST /api/auth/register` with `role: "creator"`.
 2. **Create an event**: `POST /api/events`, for example
@@ -127,7 +175,8 @@ On Render's free tier the service sleeps when idle. The first request after a qu
 | GET | `/api/events` | public | Browse upcoming events (search, category, city, dates, price, sort, pages) |
 | GET | `/api/events/:id` | public | One event |
 | GET | `/api/events/:id/share` | public | Social share links |
-| GET | `/events/:id` | public | Shareable HTML page with Open Graph tags |
+| GET | `/events/:id` | public | Event page with Open Graph tags and a **Get tickets** panel |
+| GET | `/my-tickets` | eventee (signs in on the page) | My tickets with QR codes |
 | POST | `/api/events` | creator | Create event |
 | GET | `/api/events/mine` | creator | My events |
 | PATCH | `/api/events/:id` | creator (owner) | Update event (reschedules reminders) |
@@ -163,10 +212,13 @@ src/
                            reminder, notification (in-app + email), analytics
   controllers/, routes/    HTTP layer
   jobs/                    cron jobs: send due reminders, release expired seat holds
-  views/eventPage.ts       public share page
+  views/eventPage.ts       public event page (share target + Get tickets panel)
   docs/openapi.ts          Swagger / OpenAPI spec
-public/                    gate scanner page (scanner.html / .js / .css)
+public/                    browser pages: landing (index.html), My tickets, gate scanner,
+                           shared sign-in (auth.js) and the event page's ticket panel (event.js)
+docs/screenshots/          screenshots used in this README
 tests/
   unit/                    pure logic: durations, QR codes, share links, signatures, cache, rate limit
-  integration/             auth, events, tickets + payments + QR, overbooking, scanner, reminders, analytics
+  integration/             auth, events, tickets + payments + QR, overbooking, scanner, reminders,
+                           analytics, landing page, event page ticket panel and My tickets
 ```
