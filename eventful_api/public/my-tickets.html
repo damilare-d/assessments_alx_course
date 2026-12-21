@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My tickets | Eventful</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="logo"><span class="logo-mark">E</span>Eventful</a>
+      <nav aria-label="Main">
+        <a href="/#events" class="hide-sm">Events</a>
+        <a href="/my-tickets" aria-current="page">My tickets</a>
+        <span id="userSlot"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-head">
+      <h1>My tickets</h1>
+      <a href="/#events" class="btn btn-ghost btn-small">Find more events</a>
+    </div>
+    <p class="muted">Show a ticket's QR code at the entrance. Each code admits one person, once.</p>
+
+    <div id="banner"></div>
+    <div id="authCard" class="auth-card" hidden><div id="auth" class="auth"></div></div>
+    <div id="content" aria-live="polite"></div>
+  </main>
+
+  <script src="/auth.js"></script>
+  <script src="/my-tickets.js"></script>
+</body>
+</html>
